@@ -51,7 +51,7 @@ host already has.
 ## Advisory assist tools (opt-in, never append)
 
 When `SCIENTIFIC_PROCESS_ASSIST` includes `jev` and a Jev key is configured
-(`TYPESAFE_JEV_API_KEY` or `OPENROUTER_API_KEY`), four advisory tools ask Jev
+(`TYPESAFE_JEV_API_KEY`), four advisory tools ask the direct TypeSafe Jev model
 for a second opinion. They only read the session and always return proposals —
 they never append events and never change the standing:
 

@@ -212,5 +212,5 @@ async fn request_body_carries_the_model() {
     let body: Value = serde_json::from_str(request.split("\r\n\r\n").nth(1).unwrap_or("{}"))
         .expect("request body json");
 
-    assert_eq!(body["model"], "jev-latest");
+    assert_eq!(body["model"], "jev-1.16.0");
 }
