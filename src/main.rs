@@ -523,7 +523,7 @@ fn resolve_judge_from_env() -> Option<Arc<dyn Judge>> {
 // ─── ServerHandler implementation (rmcp 1.8 idioms — mirror log-mcp) ───────────
 
 impl ServerHandler for S {
-    fn get_info(&self) -> ServerInfo {
+    fn get_info(&self) -> ServerConfig {
         let mut result = InitializeResult::default();
         result.capabilities = ServerCapabilities::builder().enable_tools().build();
         result.instructions = Some(
@@ -551,10 +551,9 @@ impl ServerHandler for S {
         result
     }
 
-    #[allow(deprecated)]
     async fn list_tools(
         &self,
-        _params: Option<PaginatedRequestParam>,
+        _params: Option<PaginatedRequestParams>,
         _ctx: RequestContext<RoleServer>,
     ) -> Result<ListToolsResult, McpError> {
         Ok(ListToolsResult::with_all_items(Self::tool_list()))
@@ -564,7 +563,7 @@ impl ServerHandler for S {
         &self,
         req: CallToolRequestParams,
         _ctx: RequestContext<RoleServer>,
-    ) -> Result<CallToolResult, McpError> {
+    ) -> Result<CallToolResponse, McpError> {
         let args = req
             .arguments
             .map(Value::Object)
@@ -576,13 +575,15 @@ impl ServerHandler for S {
                 // structured_content when present, else from the text envelope
                 // ({content:[...]}) — so without this, `$.output.adequate` etc.
                 // resolve to null in capability output mappings.
-                let mut r = CallToolResult::success(vec![Content::text(text.clone())]);
+                let mut r = CallToolResult::success(vec![ContentBlock::text(text.clone())]);
                 r.structured_content = serde_json::from_str::<Value>(&text).ok();
-                Ok(r)
+                Ok(CallToolResponse::Complete(r))
             }
             // Kernel-level errors (DUPLICATE_ID, *_NOT_FOUND, missing args) come
             // back as a tool error result so the caller sees the stable prefix.
-            Err(e) => Ok(CallToolResult::error(vec![Content::text(e)])),
+            Err(e) => Ok(CallToolResponse::Complete(CallToolResult::error(vec![
+                ContentBlock::text(e),
+            ]))),
         }
     }
 }
